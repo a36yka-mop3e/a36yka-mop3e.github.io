@@ -37,6 +37,9 @@ button, input, select { font: inherit; color: inherit; }
 .rail-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
 .rail-btn:hover { color: #fff; background: #262a31; }
 .rail-btn.active { color: var(--key); background: var(--yellow); }
+/* разделы, которых в демо нет: не ссылки, без подсветки при наведении */
+.rail-btn.is-off { opacity: .45; cursor: not-allowed; }
+.rail-btn.is-off:hover { color: #8d939c; background: none; }
 
 /* ---------- шапка ---------- */
 .main { padding: 22px 28px 20px; min-width: 0; }
@@ -189,6 +192,11 @@ button, input, select { font: inherit; color: inherit; }
 }
 .toast .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c, var(--yellow)); flex-shrink: 0; }
 .toast .time { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--c, var(--yellow)); transform-origin: left; }
+
+/* четыре колонки по 240px не влезают рядом с боковой панелью примерно до 1150px - доска прокручивается вбок */
+@media (min-width: 768px) and (max-width: 1150px) {
+  .board { overflow-x: auto; padding-bottom: 10px; }
+}
 
 /* ---------- телефон ---------- */
 @media (max-width: 767px) {

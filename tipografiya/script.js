@@ -106,7 +106,10 @@ board.addEventListener("pointerdown", e => {
   const r = card.getBoundingClientRect();
   drag = { card, r, x0: e.clientX, y0: e.clientY, offX: e.clientX - r.left, offY: e.clientY - r.top, started: false, from: colOf(card) };
   window.addEventListener("pointermove", onMove);
-  window.addEventListener("pointerup", onUp, { once: true });
+  // отпускание, отмена касания и уход из окна одинаково заканчивают перетаскивание
+  window.addEventListener("pointerup", onUp);
+  window.addEventListener("pointercancel", onUp);
+  window.addEventListener("blur", onUp);
 });
 
 function beginDrag() {
@@ -153,6 +156,10 @@ function onMove(e) {
 
 function onUp() {
   window.removeEventListener("pointermove", onMove);
+  window.removeEventListener("pointerup", onUp);
+  window.removeEventListener("pointercancel", onUp);
+  window.removeEventListener("blur", onUp);
+  if (!drag) return;
   if (!drag.started) { drag = null; return; }
   const { card, ph, from } = drag;
   const state = Flip.getState(card);
@@ -211,17 +218,19 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !drawer.hi
 
 form.addEventListener("submit", e => {
   e.preventDefault();
-  if (submit.dataset.state !== "idle") return;
+  if (submit.dataset.state !== "idle") return; // повторное нажатие, пока заказ создаётся, ничего не делает
   submit.dataset.state = "loading";
+  // значения берём в момент отправки: правки полей за время «загрузки» в заказ не попадают
+  const snap = {
+    client: form.client.value, product: `${form.product.value}, ${form.qty.value} шт`,
+    due: form.due.value, urgent: form.urgent.checked
+  };
 
   setTimeout(() => {
     submit.dataset.state = "done";
     setTimeout(() => {
       closeDrawer();
-      const o = {
-        num: nextNum++, client: form.client.value, product: `${form.product.value}, ${form.qty.value} шт`,
-        due: form.due.value, urgent: form.urgent.checked, inks: [1, 1, 1, 1]
-      };
+      const o = { num: nextNum++, ...snap, inks: [1, 1, 1, 1] };
       const el = cardEl(o);
       if (urgentOnly.checked && !o.urgent) el.classList.add("hidden");
       const state = Flip.getState(lists[0].querySelectorAll(".card"));

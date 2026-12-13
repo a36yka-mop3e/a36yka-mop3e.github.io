@@ -331,3 +331,10 @@ button.cta { border: 0; cursor: pointer; font: 700 17px var(--body); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+/* без движения горизонтальная лента не едет - на широком экране этапы обычной сеткой, все пять видны */
+@media (prefers-reduced-motion: reduce) and (min-width: 768px) {
+  .process-pin { height: auto; padding: 100px 0; }
+  .bar { display: none; }
+  .track { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); width: auto; gap: 64px 6vw; }
+  .stage { width: auto; }
+}

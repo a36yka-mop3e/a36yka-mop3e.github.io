@@ -1,6 +1,4 @@
-// обычный скрипт, а не модуль: так страница открывается и с сайта, и двойным кликом с диска.
-// three.js есть только модулем, поэтому подгружаем его через import().
-// С сайта берём свою копию; с диска браузер её не отдаёт - тогда с cdn
+// Библиотеки подключены локально как обычные скрипты и работают с диска.
 gsap.registerPlugin(ScrollTrigger);
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const small = window.matchMedia("(max-width: 767px)").matches;
@@ -119,11 +117,7 @@ if (!reduced) {
 }
 
 /* ================= 3D ================= */
-(async () => {
-  let THREE;
-  try { THREE = await import("./three.module.js"); }
-  catch (e) { THREE = await import("https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"); }
-
+(() => {
   const pts = [];
   for (let i = 0; i <= 60; i++) { const [x, z] = routeXZ(i / 60); pts.push(new THREE.Vector3(x, height(x, z) + .3, z)); }
   const route = new THREE.CatmullRomCurve3(pts);
@@ -293,7 +287,10 @@ if (!reduced) {
 
   /* ---------- профиль высот в приборной панели ---------- */
   const py = h => 56 - (h - hMin) / (hMax - hMin) * 50;
-  const line = profH.map((h, i) => `${i ? "L" : "M"}${(i / PROF_N * 300).toFixed(1)} ${py(h).toFixed(1)}`).join(" ");
+  // линия строится по той же трассе и тем же долям пути, что и бегун (route.getPointAt): точка высоты лежит ровно на линии
+  const runH = [];
+  for (let i = 0; i <= PROF_N; i++) runH.push(route.getPointAt(i / PROF_N).y - .3);
+  const line = runH.map((h, i) => `${i ? "L" : "M"}${(i / PROF_N * 300).toFixed(1)} ${py(h).toFixed(1)}`).join(" ");
   const prof = document.getElementById("profile");
   prof.querySelector(".line").setAttribute("d", line);
   prof.querySelector(".done").setAttribute("d", line);
